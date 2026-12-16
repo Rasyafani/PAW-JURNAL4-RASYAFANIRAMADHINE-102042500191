@@ -38,7 +38,29 @@ class MataKuliahController extends Controller
         }
 
         // TODO 4: Tambahkan logika filter berdasarkan parameter 'semester' dan pengurutan berdasarkan parameter 'sort' (nama_asc, nama_desc, sks_desc, sks_asc)
-        $query->orderBy('nama_mk');
+        // Filter berdasarkan semester (opsional)
+        $semester = $request->query('semester');
+        if ($semester) {
+            $query->where('semester', $semester);
+        }
+
+        // Pengurutan data (default: nama mata kuliah A - Z)
+        $sort = $request->query('sort', 'nama_asc');
+        switch ($sort) {
+            case 'nama_desc':
+                $query->orderBy('nama_mk', 'desc');
+                break;
+            case 'sks_desc':
+                $query->orderBy('sks', 'desc')->orderBy('nama_mk', 'asc');
+                break;
+            case 'sks_asc':
+                $query->orderBy('sks', 'asc')->orderBy('nama_mk', 'asc');
+                break;
+            case 'nama_asc':
+            default:
+                $query->orderBy('nama_mk', 'asc');
+                break;
+        }
 
         $courses = $query->with('dosen')
             ->withCount([
